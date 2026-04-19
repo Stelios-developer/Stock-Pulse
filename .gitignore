@@ -1,0 +1,17 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Environment (if you ever add a backend)
+.env
+.env.local
+
+# Misc
+*.pem

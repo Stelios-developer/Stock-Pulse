@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate HTML
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check HTML file exists
+        run: test -f Stock-Pulse.html && echo "✅ Stock-Pulse.html found"
+
+      - name: Validate HTML structure
+        run: |
+          if grep -q "<!DOCTYPE html>" Stock-Pulse.html; then
+            echo "✅ Valid HTML5 doctype"
+          else
+            echo "❌ Missing HTML5 doctype" && exit 1
+          fi
