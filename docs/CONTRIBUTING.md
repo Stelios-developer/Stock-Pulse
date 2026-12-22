@@ -4,10 +4,10 @@ Thanks for wanting to contribute! Here's everything you need.
 
 ## How to Contribute
 
-Since StockPulse is a single-file app, contributions are straightforward:
+StockPulse has no build step, so contributions are straightforward:
 
 1. Fork the repository
-2. Make your changes in `Stock-Pulse.html`
+2. Make your changes in the matching feature folder under `app/`
 3. Test in at least one modern browser (Chrome, Firefox, or Edge)
 4. Open a Pull Request describing what you changed and why
 
@@ -30,7 +30,7 @@ Remove: unused animation class
 
 ## Code Standards
 
-- Keep everything in a single file unless there's a strong reason not to
+- Keep each feature's code in its own folder under `app/`
 - Comment complex JavaScript logic clearly
 - Test on mobile — the layout must stay responsive
 - Don't add npm dependencies — zero-install is a feature, not a bug

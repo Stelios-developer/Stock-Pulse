@@ -17,7 +17,7 @@
 
 <br/>
 
-![StockPulse Dashboard Preview](Screenshots/dashboard.png)
+![StockPulse Dashboard Preview](docs/screenshots/dashboard.png)
 
 </div>
 
@@ -92,7 +92,7 @@ Auto-refreshes every 15 seconds with a live countdown timer. Price cards flash g
 | **Data** | Yahoo Finance API (via proxy) | Live stock prices |
 | **Deployment** | GitHub Pages / any static host | Zero-config hosting |
 
-> **No build step. No npm. No framework.** Open `index.html` and it runs.
+> **No build step. No npm. No framework.** Open `app/index.html` and it runs.
 
 ---
 
@@ -105,18 +105,18 @@ git clone https://github.com/Stelios-developer/Stock-Pulse.git
 cd Stock-Pulse
 ```
 
-Then open `app.html` in your browser. That's it. ✅
+Then open `app/index.html` in your browser. That's it. ✅
 
 ### Option 2 — Serve Locally (Recommended for API calls)
 
 Using Python:
 ```bash
-python -m http.server 8080
+python -m http.server 8080 --directory app
 ```
 
 Using Node.js:
 ```bash
-npx serve .
+npx serve app
 ```
 
 Then visit `http://localhost:8080`
@@ -125,7 +125,7 @@ Then visit `http://localhost:8080`
 
 1. Go to your repo → **Settings → Pages**
 2. Set source to `main` branch, root folder
-3. Your dashboard will be live at `https://stelios-developer.github.io/Stock-Pulse/`
+3. Your dashboard will be live at `https://stelios-developer.github.io/Stock-Pulse/app/`
 
 ---
 
@@ -133,19 +133,25 @@ Then visit `http://localhost:8080`
 
 ```
 Stock-Pulse/
-│
-├── app.html          # Single-file app — the entire dashboard
-│
-├── Screenshots/
-│   └── dashboard.png         # Preview image for README
-│
-├── .gitignore
-├── CONTRIBUTING.md
+├── app/
+│   ├── index.html            # Page markup
+│   ├── app.js                # Start-up, refresh loop & keyboard
+│   ├── watchlist/            # Cards, list, heatmap, sorting & search
+│   ├── stock-details/        # Detail modal
+│   ├── alerts/               # Price alerts & toasts
+│   ├── portfolio/            # Portfolio summary bar
+│   ├── market/               # Market overview, sectors & news
+│   ├── ticker/               # Ticker tape
+│   ├── charts/               # Canvas charts
+│   └── shared/               # Config, state, API, demo data & styles
+├── docs/
+│   ├── CONTRIBUTING.md
+│   └── screenshots/
 ├── LICENSE
 └── README.md
 ```
 
-> The entire application — HTML, CSS, and JavaScript — lives in a single self-contained file. No dependencies to install, no build process required.
+> Plain HTML, CSS, and JavaScript, with one folder per feature. No dependencies to install, no build process required.
 
 ---
 
@@ -153,7 +159,7 @@ Stock-Pulse/
 
 By default, StockPulse runs in **demo mode** with simulated price data so it works offline and without any API key.
 
-To connect real live data, open `app.html` and find the config block near the top of the `<script>` section:
+To connect real live data, open `app/shared/config.js` and find the config block:
 
 ```javascript
 const CONFIG = {
@@ -222,7 +228,7 @@ Contributions are welcome! Here's how:
 4. **Push** to your branch: `git push origin feature/your-feature-name`
 5. **Open** a Pull Request
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for full guidelines.
+See [CONTRIBUTING.md](docs/CONTRIBUTING.md) for full guidelines.
 
 ---
 

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockPulse ULTIMATE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="shared/tailwind.config.js"></script>
+    <link rel="stylesheet" href="shared/styles.css">
+</head>
+<body class="font-body">
+
+<div class="bg-glow"></div>
+<div class="bg-grid"></div>
+<div class="bg-noise"></div>
+
+<div id="app" class="relative z-10 min-h-screen flex flex-col">
+
+    <!-- ══════════════════════════════════════════════════
+         TICKER TAPE
+    ══════════════════════════════════════════════════ -->
+    <div class="ticker-wrap glass border-x-0 border-t-0 py-2 px-0" style="border-bottom:1px solid var(--border)">
+        <div class="ticker-inner" id="ticker-inner">
+            <!-- filled by JS x2 for seamless loop -->
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         HEADER
+    ══════════════════════════════════════════════════ -->
+    <header class="sticky top-0 z-50 glass border-x-0 border-t-0" style="border-bottom:1px solid var(--border)">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#00d4aa,#006aff)">
+                        <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                    </div>
+                    <div>
+                        <span class="font-display font-bold text-lg text-white">StockPulse</span>
+                        <span class="ml-2 text-xs font-bold px-2 py-0.5 rounded-full" style="background:linear-gradient(90deg,#00d4aa,#006aff);color:#04080f">ULTIMATE</span>
+                    </div>
+                </div>
+
+                <!-- Search -->
+                <div class="hidden md:flex items-center gap-2 flex-1 max-w-xs mx-8">
+                    <div class="relative w-full">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style="color:var(--muted)" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <input id="search-input" class="inp pl-9" placeholder="Search & add symbol… e.g. META" autocomplete="off">
+                        <div id="search-results" class="absolute top-full left-0 right-0 mt-1 glass rounded-xl overflow-hidden hidden z-50" style="border:1px solid rgba(0,212,170,.2)"></div>
+                    </div>
+                </div>
+
+                <!-- Right controls -->
+                <div class="flex items-center gap-3 sm:gap-5">
+                    <!-- Market status -->
+                    <div class="flex items-center gap-2">
+                        <div class="live-dot"></div>
+                        <span id="market-status-label" class="text-xs font-semibold" style="color:var(--gain)">LIVE</span>
+                    </div>
+                    <!-- Refresh countdown -->
+                    <div class="hidden sm:flex flex-col items-end">
+                        <span class="text-xs" style="color:var(--muted)">Refresh in</span>
+                        <span id="refresh-timer" class="text-sm font-bold" style="color:var(--accent)">15s</span>
+                    </div>
+                    <!-- Alerts button -->
+                    <button onclick="openAlertsPanel()" class="relative btn-ghost px-3 py-2">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                        <span id="alert-badge" class="alert-badge hidden">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ══════════════════════════════════════════════════
+         MAIN
+    ══════════════════════════════════════════════════ -->
+    <main class="max-w-screen-2xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex-1">
+
+        <!-- Error banner -->
+        <div id="error-banner" class="hidden mb-5 glass rounded-2xl p-4" style="border-color:rgba(239,68,68,.25);background:rgba(239,68,68,.04)">
+            <div class="flex gap-3">
+                <svg class="w-5 h-5 flex-shrink-0 mt-0.5" style="color:var(--loss)" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                <div>
+                    <p id="error-msg" class="text-sm font-medium" style="color:var(--loss)"></p>
+                    <p class="text-xs mt-0.5" style="color:var(--muted)">Showing simulated demo data</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── PORTFOLIO SUMMARY BAR ── -->
+        <div id="portfolio-bar" class="glass rounded-2xl p-5 mb-6 fi d1">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-widest" style="color:var(--muted)">Portfolio Value</p>
+                    <div class="flex items-baseline gap-3 mt-1">
+                        <span id="port-total" class="font-display font-bold text-3xl text-white">—</span>
+                        <span id="port-change" class="text-base font-semibold">—</span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-6">
+                    <div class="text-center">
+                        <p class="text-xs" style="color:var(--muted)">Gainers</p>
+                        <p id="port-gainers" class="text-xl font-bold" style="color:var(--gain)">—</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-xs" style="color:var(--muted)">Losers</p>
+                        <p id="port-losers" class="text-xl font-bold" style="color:var(--loss)">—</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-xs" style="color:var(--muted)">Avg Change</p>
+                        <p id="port-avg" class="text-xl font-bold text-white">—</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-xs" style="color:var(--muted)">Tracking</p>
+                        <p id="port-count" class="text-xl font-bold" style="color:var(--accent)">—</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── TABS + SORT ── -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div class="flex items-center gap-2">
+                <button class="tab-btn active" onclick="setView('grid',this)">⊞ Grid</button>
+                <button class="tab-btn" onclick="setView('list',this)">≡ List</button>
+                <button class="tab-btn" onclick="setView('heatmap',this)">◈ Heatmap</button>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-xs" style="color:var(--muted)">Sort:</span>
+                <button class="sort-btn active" onclick="sortStocks('symbol',this)">Symbol</button>
+                <button class="sort-btn" onclick="sortStocks('price',this)">Price</button>
+                <button class="sort-btn" onclick="sortStocks('change',this)">Change %</button>
+                <button class="sort-btn" onclick="sortStocks('volume',this)">Volume</button>
+            </div>
+        </div>
+
+        <!-- ── STOCKS GRID / LIST ── -->
+        <div id="stocks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-8">
+            <!-- cards injected by JS -->
+        </div>
+
+        <!-- ── HEATMAP VIEW (hidden by default) ── -->
+        <div id="heatmap-view" class="hidden mb-8">
+            <div id="heatmap-grid" class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))"></div>
+        </div>
+
+        <!-- ── MARKET OVERVIEW + NEWS ── -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-8">
+            <!-- Market Overview -->
+            <div class="glass rounded-2xl p-5 fi d5">
+                <h3 class="font-display font-bold text-base text-white mb-4">Market Overview</h3>
+                <div id="market-overview-list" class="space-y-3">
+                    <!-- filled by JS -->
+                </div>
+            </div>
+
+            <!-- Sector Performance -->
+            <div class="glass rounded-2xl p-5 fi d6">
+                <h3 class="font-display font-bold text-base text-white mb-4">Sector Performance</h3>
+                <div id="sector-bars" class="space-y-3">
+                    <!-- filled by JS -->
+                </div>
+            </div>
+
+            <!-- News Feed -->
+            <div class="glass rounded-2xl p-5 fi d7">
+                <h3 class="font-display font-bold text-base text-white mb-2">Market News</h3>
+                <div id="news-feed" class="overflow-y-auto" style="max-height:260px">
+                    <!-- filled by JS -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ══════════════════════════════════════════════════
+         STOCK DETAIL MODAL
+    ══════════════════════════════════════════════════ -->
+    <div id="modal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-bg absolute inset-0" onclick="closeModal()"></div>
+        <div class="relative z-10 flex items-center justify-center min-h-screen p-4">
+            <div class="modal-in glass rounded-3xl w-full max-w-2xl overflow-y-auto" style="max-height:92vh">
+                <div id="modal-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         ALERTS PANEL (side drawer)
+    ══════════════════════════════════════════════════ -->
+    <div id="alerts-panel" class="fixed inset-y-0 right-0 z-50 w-80 glass border-l overflow-y-auto transform translate-x-full transition-transform duration-300" style="border-color:rgba(0,212,170,.15)">
+        <div class="p-5">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="font-display font-bold text-lg text-white">Price Alerts</h3>
+                <button onclick="closeAlertsPanel()" class="btn-ghost px-3 py-1.5 text-sm">✕ Close</button>
+            </div>
+            <!-- Set alert form -->
+            <div class="glass rounded-xl p-4 mb-5" style="border-color:rgba(0,212,170,.15)">
+                <p class="text-xs font-semibold uppercase tracking-wider mb-3" style="color:var(--muted)">Set New Alert</p>
+                <div class="space-y-2">
+                    <select id="alert-symbol" class="inp">
+                        <!-- filled by JS -->
+                    </select>
+                    <div class="flex gap-2">
+                        <select id="alert-type" class="inp">
+                            <option value="above">Price Above</option>
+                            <option value="below">Price Below</option>
+                        </select>
+                        <input id="alert-price" class="inp w-28" type="number" placeholder="$ price" step="0.01">
+                    </div>
+                    <button onclick="addAlert()" class="btn-accent w-full">Add Alert</button>
+                </div>
+            </div>
+            <div id="alerts-list">
+                <p class="text-sm" style="color:var(--muted)">No alerts set. Add one above.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart tooltip -->
+    <div id="chart-tooltip"></div>
+
+</div>
+
+<script src="shared/config.js"></script>
+<script src="shared/state.js"></script>
+<script src="shared/demo-data.js"></script>
+<script src="shared/api.js"></script>
+<script src="charts/chart.js"></script>
+<script src="shared/format.js"></script>
+<script src="ticker/ticker.js"></script>
+<script src="portfolio/portfolio-bar.js"></script>
+<script src="watchlist/stock-card.js"></script>
+<script src="watchlist/list-view.js"></script>
+<script src="watchlist/heatmap.js"></script>
+<script src="market/market-overview.js"></script>
+<script src="market/news.js"></script>
+<script src="stock-details/modal.js"></script>
+<script src="alerts/alerts.js"></script>
+<script src="watchlist/sort-view.js"></script>
+<script src="watchlist/search.js"></script>
+<script src="watchlist/render.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
