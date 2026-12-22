@@ -2,7 +2,7 @@
 // CONFIG
 // ═══════════════════════════════════════════════════════════════
 const CONFIG = {
-    API_KEY: 'd78jvohr01qp0fl5g790d78jvohr01qp0fl5g79g',
+    API_KEY: window.FINNHUB_API_KEY || '', // set in config.local.js
     DEMO_MODE: true,
     REFRESH_INTERVAL: 15,
     WATCHLIST: [

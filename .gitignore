@@ -13,5 +13,8 @@ Thumbs.db
 .env
 .env.local
 
+# Local API key
+app/shared/config.local.js
+
 # Misc
 *.pem

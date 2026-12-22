@@ -159,7 +159,13 @@ Stock-Pulse/
 
 By default, StockPulse runs in **demo mode** with simulated price data so it works offline and without any API key.
 
-To connect real live data, open `app/shared/config.js` and find the config block:
+To connect real live data, create `app/shared/config.local.js` with your [Finnhub](https://finnhub.io/register) key. Git ignores this file, so the key stays on your computer:
+
+```javascript
+window.FINNHUB_API_KEY = 'YOUR_API_KEY_HERE';
+```
+
+The other settings are in `app/shared/config.js`:
 
 ```javascript
 const CONFIG = {
@@ -168,7 +174,6 @@ const CONFIG = {
     'AAPL','MSFT','GOOGL','AMZN',
     'NVDA','TSLA','META','NFLX'
   ],
-  apiKey: 'YOUR_API_KEY_HERE', // Optional: add your key for live data
 };
 ```
 
