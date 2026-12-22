@@ -1,0 +1,110 @@
+:root{
+    --bg:#04080f;--surf:#090f1a;--card:rgba(14,22,35,0.75);
+    --border:rgba(100,116,139,0.12);--accent:#00d4aa;--gain:#22c55e;
+    --loss:#ef4444;--warn:#f59e0b;--text:#f1f5f9;--muted:#64748b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── Background ── */
+.bg-noise{position:fixed;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.4}
+.bg-glow{position:fixed;inset:0;background:radial-gradient(ellipse 70% 40% at 50% -10%,rgba(0,212,170,.07),transparent),radial-gradient(ellipse 50% 35% at 85% 90%,rgba(0,100,255,.04),transparent);pointer-events:none;z-index:0}
+.bg-grid{position:fixed;inset:0;background-image:linear-gradient(rgba(100,116,139,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(100,116,139,.025) 1px,transparent 1px);background-size:50px 50px;pointer-events:none;z-index:0}
+
+/* ── Glass ── */
+.glass{background:linear-gradient(135deg,rgba(14,22,35,.85),rgba(9,15,26,.92));backdrop-filter:blur(24px);border:1px solid var(--border)}
+.glass-hover{transition:all .35s cubic-bezier(.4,0,.2,1)}
+.glass-hover:hover{border-color:rgba(0,212,170,.25);transform:translateY(-3px);box-shadow:0 24px 48px rgba(0,0,0,.35),0 0 50px rgba(0,212,170,.06)}
+
+/* ── Ticker Tape ── */
+.ticker-wrap{overflow:hidden;white-space:nowrap}
+.ticker-inner{display:inline-flex;animation:ticker 35s linear infinite}
+.ticker-inner:hover{animation-play-state:paused}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ── Live dot ── */
+.live-dot{width:7px;height:7px;background:var(--gain);border-radius:50%;box-shadow:0 0 10px var(--gain);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.15)}}
+
+/* ── Price flash ── */
+.flash-up{animation:fup .55s ease}
+.flash-dn{animation:fdn .55s ease}
+@keyframes fup{50%{background:rgba(34,197,94,.12)}}
+@keyframes fdn{50%{background:rgba(239,68,68,.12)}}
+
+/* ── Skeleton ── */
+.skel{background:linear-gradient(90deg,rgba(100,116,139,.08) 25%,rgba(100,116,139,.16) 50%,rgba(100,116,139,.08) 75%);background-size:200% 100%;animation:shim 1.5s infinite;border-radius:6px}
+@keyframes shim{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ── Range btn ── */
+.rbtn{transition:all .2s;color:var(--muted);border-radius:8px;padding:5px 12px;font-size:13px;font-weight:500;border:1px solid transparent}
+.rbtn:hover{background:rgba(0,212,170,.08);border-color:rgba(0,212,170,.15)}
+.rbtn.active{background:var(--accent);color:#04080f;font-weight:700}
+
+/* ── Modal ── */
+.modal-bg{background:rgba(4,8,15,.88);backdrop-filter:blur(10px)}
+.modal-in{animation:mup .38s cubic-bezier(.16,1,.3,1)}
+@keyframes mup{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}
+
+/* ── Fade in ── */
+.fi{animation:fadein .5s ease forwards;opacity:0}
+@keyframes fadein{to{opacity:1;transform:translateY(0)}}
+.d1{animation-delay:.05s;transform:translateY(16px)}
+.d2{animation-delay:.12s;transform:translateY(16px)}
+.d3{animation-delay:.19s;transform:translateY(16px)}
+.d4{animation-delay:.26s;transform:translateY(16px)}
+.d5{animation-delay:.33s;transform:translateY(16px)}
+.d6{animation-delay:.40s;transform:translateY(16px)}
+.d7{animation-delay:.47s;transform:translateY(16px)}
+.d8{animation-delay:.54s;transform:translateY(16px)}
+
+/* ── Alert badge ── */
+.alert-badge{position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:var(--warn);border-radius:50%;font-size:9px;font-weight:700;color:#000;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+
+/* ── Progress bar ── */
+.prog-bar{height:4px;border-radius:2px;background:rgba(100,116,139,.15);overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;transition:width .5s ease}
+
+/* ── Tab ── */
+.tab-btn{padding:6px 16px;border-radius:8px;font-size:13px;font-weight:500;color:var(--muted);transition:all .2s;border:1px solid transparent}
+.tab-btn.active{background:rgba(0,212,170,.1);color:var(--accent);border-color:rgba(0,212,170,.2)}
+.tab-btn:hover:not(.active){background:rgba(255,255,255,.04)}
+
+/* ── Tooltip ── */
+#chart-tooltip{position:absolute;pointer-events:none;background:rgba(9,15,26,.95);border:1px solid rgba(0,212,170,.25);border-radius:10px;padding:8px 12px;font-size:12px;white-space:nowrap;z-index:100;display:none}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--surf)}
+::-webkit-scrollbar-thumb{background:rgba(100,116,139,.25);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(100,116,139,.4)}
+
+/* ── Sector tag ── */
+.sector-tag{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;letter-spacing:.02em}
+
+/* ── Alert item ── */
+.alert-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--border);margin-bottom:8px}
+
+/* ── Sort btn ── */
+.sort-btn{font-size:12px;padding:4px 10px;border-radius:6px;color:var(--muted);border:1px solid transparent;transition:all .2s;cursor:pointer}
+.sort-btn:hover,.sort-btn.active{background:rgba(0,212,170,.08);color:var(--accent);border-color:rgba(0,212,170,.15)}
+
+/* ── 52w bar ── */
+.week52-bar{position:relative;height:5px;border-radius:3px;background:rgba(100,116,139,.15);margin:0 4px}
+.week52-thumb{position:absolute;top:-3px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--bg);transform:translateX(-50%)}
+
+/* ── News item ── */
+.news-item{padding:14px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:opacity .2s}
+.news-item:hover{opacity:.8}
+.news-item:last-child{border-bottom:none}
+
+/* ── Button ── */
+.btn-accent{background:var(--accent);color:#04080f;font-weight:700;border-radius:10px;padding:8px 18px;font-size:13px;transition:all .2s;border:none;cursor:pointer}
+.btn-accent:hover{background:#00bc97;transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--muted);font-weight:500;border-radius:10px;padding:8px 18px;font-size:13px;transition:all .2s;border:1px solid var(--border);cursor:pointer}
+.btn-ghost:hover{border-color:rgba(0,212,170,.2);color:var(--text)}
+
+/* ── Input ── */
+.inp{background:rgba(9,15,26,.8);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:9px 14px;font-size:13px;font-family:inherit;outline:none;transition:border-color .2s;width:100%}
+.inp:focus{border-color:rgba(0,212,170,.4)}
+.inp::placeholder{color:var(--muted)}
